@@ -1,44 +1,187 @@
-﻿<Window x:Class="TaludiaCalendarApp.Views.MainWindow"
+﻿<Window x:Class="TaludiaCalendarApp.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:vm="clr-namespace:TaludiaCalendarApp.ViewModels"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="TaludiaCalendar" Height="600" Width="900">
+        Title="Taludia Calendar" Height="800" Width="1200"
+        WindowStartupLocation="CenterScreen">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
 
-    <DockPanel Margin="10">
-        <StackPanel Orientation="Horizontal" DockPanel.Dock="Top" Margin="0 0 0 10">
-            <DatePicker SelectedDate="{Binding SelectedDate}" Width="150" Margin="0 0 10 0"/>
-            <Button Content="Cargar semana" Command="{Binding LoadEventsCommand}" Width="120"/>
-        </StackPanel>
+        <!-- Panel de Control Superior -->
+        <Border Grid.Row="0" Background="#f0f0f0" Padding="10">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="3*"/>
+                    <ColumnDefinition Width="2*"/>
+                </Grid.ColumnDefinitions>
 
-        <Grid>
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="2*"/>
-                <ColumnDefinition Width="*"/>
-            </Grid.ColumnDefinitions>
-
-            <ListView Grid.Column="0" ItemsSource="{Binding Events}">
-                <ListView.ItemTemplate>
-                    <DataTemplate>
-                        <StackPanel Margin="5" Background="#f0f4ff">
-                            <TextBlock FontWeight="Bold" Text="{Binding Title}" />
-                            <TextBlock Text="{Binding Start}" FontSize="10"/>
-                            <TextBlock Text="{Binding End}" FontSize="10"/>
+                <!-- Sección de Listas -->
+                <StackPanel Grid.Column="0" Orientation="Horizontal">
+                    <!-- Vehículos -->
+                    <GroupBox Header="Vehículos" MinWidth="200" Margin="0,0,20,0">
+                        <StackPanel>
+                            <ListBox x:Name="VehiculosListBox" Height="80" SelectionMode="Single"/>
+                            <StackPanel Orientation="Horizontal" Margin="0,5,0,0">
+                                <Grid>
+                                    <TextBox x:Name="VehiculoTextBox" Width="120" TextChanged="VehiculoTextBox_TextChanged"/>
+                                    <TextBlock x:Name="VehiculoPlaceholder" Text="Nuevo vehículo" 
+                                               Foreground="Gray" Margin="5,0,0,0"
+                                               IsHitTestVisible="False" VerticalAlignment="Center"
+                                               Visibility="Visible"/>
+                                </Grid>
+                                <Button x:Name="AgregarVehiculoBtn" Content="+" Width="30" Margin="5,0,0,0" Click="AgregarVehiculo_Click"/>
+                                <Button x:Name="EliminarVehiculoBtn" Content="-" Width="30" Margin="2,0,0,0" Click="EliminarVehiculo_Click"/>
+                            </StackPanel>
                         </StackPanel>
-                    </DataTemplate>
-                </ListView.ItemTemplate>
-            </ListView>
+                    </GroupBox>
 
-            <StackPanel Grid.Column="1" Margin="10 0 0 0">
-                <TextBlock FontWeight="Bold" Text="Obras" />
-                <ListBox ItemsSource="{Binding Obras}" Height="100"/>
+                    <!-- Trabajadores -->
+                    <GroupBox Header="Trabajadores" MinWidth="200" Margin="0,0,20,0">
+                        <StackPanel>
+                            <ListBox x:Name="TrabajadoresListBox" Height="80" SelectionMode="Single"/>
+                            <StackPanel Orientation="Horizontal" Margin="0,5,0,0">
+                                <Grid>
+                                    <TextBox x:Name="TrabajadorTextBox" Width="120" TextChanged="TrabajadorTextBox_TextChanged"/>
+                                    <TextBlock x:Name="TrabajadorPlaceholder" Text="Nuevo trabajador" 
+                                               Foreground="Gray" Margin="5,0,0,0"
+                                               IsHitTestVisible="False" VerticalAlignment="Center"
+                                               Visibility="Visible"/>
+                                </Grid>
+                                <Button x:Name="AgregarTrabajadorBtn" Content="+" Width="30" Margin="5,0,0,0" Click="AgregarTrabajador_Click"/>
+                                <Button x:Name="EliminarTrabajadorBtn" Content="-" Width="30" Margin="2,0,0,0" Click="EliminarTrabajador_Click"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </GroupBox>
 
-                <TextBlock FontWeight="Bold" Margin="0 10 0 0" Text="Trabajadores" />
-                <ListBox ItemsSource="{Binding Trabajadores}" Height="100"/>
+                    <!-- Obras -->
+                    <GroupBox Header="Obras" MinWidth="200">
+                        <StackPanel>
+                            <ListBox x:Name="ObrasListBox" Height="80" SelectionMode="Single"/>
+                            <StackPanel Orientation="Horizontal" Margin="0,5,0,0">
+                                <Grid>
+                                    <TextBox x:Name="ObraTextBox" Width="120" TextChanged="ObraTextBox_TextChanged"/>
+                                    <TextBlock x:Name="ObraPlaceholder" Text="Nueva obra" 
+                                               Foreground="Gray" Margin="5,0,0,0"
+                                               IsHitTestVisible="False" VerticalAlignment="Center"
+                                               Visibility="Visible"/>
+                                </Grid>
+                                <Button x:Name="AgregarObraBtn" Content="+" Width="30" Margin="5,0,0,0" Click="AgregarObra_Click"/>
+                                <Button x:Name="EliminarObraBtn" Content="-" Width="30" Margin="2,0,0,0" Click="EliminarObra_Click"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </GroupBox>
+                </StackPanel>
 
-                <TextBlock FontWeight="Bold" Margin="0 10 0 0" Text="Vehículos" />
-                <ListBox ItemsSource="{Binding Vehiculos}" Height="100"/>
-            </StackPanel>
-        </Grid>
-    </DockPanel>
+                <!-- Sección de Fecha y Carga -->
+                <StackPanel Grid.Column="1" Orientation="Vertical" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                        <TextBlock Text="Fecha de la semana:" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                        <DatePicker x:Name="FechaDatePicker" SelectedDate="{Binding SelectedDate, Mode=TwoWay}"/>
+                    </StackPanel>
+                    <Button x:Name="CargarEventosBtn" Content="Cargar Eventos" Padding="15,8" 
+                            Background="#4CAF50" Foreground="White" Click="CargarEventos_Click"/>
+                    <TextBlock x:Name="StatusTextBlock" Margin="0,5,0,0" HorizontalAlignment="Center" 
+                               Foreground="Gray" Text="Selecciona una fecha y carga los eventos"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Vista del Calendario Semanal -->
+        <Border Grid.Row="1" BorderBrush="#ddd" BorderThickness="1" Margin="10">
+            <Grid x:Name="CalendarioGrid">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- Encabezados de los días -->
+                <Grid x:Name="HeaderGrid" Grid.Row="0" Background="#f8f9fa" Height="40">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Border Grid.Column="0" BorderBrush="#ddd" BorderThickness="0,0,1,1">
+                        <TextBlock x:Name="LunesHeader" Text="Lunes" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="Bold"/>
+                    </Border>
+                    <Border Grid.Column="1" BorderBrush="#ddd" BorderThickness="0,0,1,1">
+                        <TextBlock x:Name="MartesHeader" Text="Martes" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="Bold"/>
+                    </Border>
+                    <Border Grid.Column="2" BorderBrush="#ddd" BorderThickness="0,0,1,1">
+                        <TextBlock x:Name="MiercolesHeader" Text="Miércoles" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="Bold"/>
+                    </Border>
+                    <Border Grid.Column="3" BorderBrush="#ddd" BorderThickness="0,0,1,1">
+                        <TextBlock x:Name="JuevesHeader" Text="Jueves" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="Bold"/>
+                    </Border>
+                    <Border Grid.Column="4" BorderBrush="#ddd" BorderThickness="0,0,1,1">
+                        <TextBlock x:Name="ViernesHeader" Text="Viernes" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="Bold"/>
+                    </Border>
+                    <Border Grid.Column="5" BorderBrush="#ddd" BorderThickness="0,0,1,1">
+                        <TextBlock x:Name="SabadoHeader" Text="Sábado" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="Bold"/>
+                    </Border>
+                    <Border Grid.Column="6" BorderBrush="#ddd" BorderThickness="0,0,0,1">
+                        <TextBlock x:Name="DomingoHeader" Text="Domingo" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="Bold"/>
+                    </Border>
+                </Grid>
+
+                <!-- Contenido de los días -->
+                <Grid x:Name="DaysGrid" Grid.Row="1">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Columnas para cada día -->
+                    <Border Grid.Column="0" BorderBrush="#ddd" BorderThickness="0,0,1,0">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel x:Name="LunesPanel" Margin="5"/>
+                        </ScrollViewer>
+                    </Border>
+                    <Border Grid.Column="1" BorderBrush="#ddd" BorderThickness="0,0,1,0">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel x:Name="MartesPanel" Margin="5"/>
+                        </ScrollViewer>
+                    </Border>
+                    <Border Grid.Column="2" BorderBrush="#ddd" BorderThickness="0,0,1,0">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel x:Name="MiercolesPanel" Margin="5"/>
+                        </ScrollViewer>
+                    </Border>
+                    <Border Grid.Column="3" BorderBrush="#ddd" BorderThickness="0,0,1,0">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel x:Name="JuevesPanel" Margin="5"/>
+                        </ScrollViewer>
+                    </Border>
+                    <Border Grid.Column="4" BorderBrush="#ddd" BorderThickness="0,0,1,0">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel x:Name="ViernesPanel" Margin="5"/>
+                        </ScrollViewer>
+                    </Border>
+                    <Border Grid.Column="5" BorderBrush="#ddd" BorderThickness="0,0,1,0">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel x:Name="SabadoPanel" Margin="5"/>
+                        </ScrollViewer>
+                    </Border>
+                    <Border Grid.Column="6">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel x:Name="DomingoPanel" Margin="5"/>
+                        </ScrollViewer>
+                    </Border>
+                </Grid>
+            </Grid>
+        </Border>
+    </Grid>
 </Window>
+
